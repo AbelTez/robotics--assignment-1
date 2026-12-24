@@ -1,0 +1,7 @@
+{
+  "images_received": 3681,
+  "poses": 1829,
+  "latency_ms_mean": 64.32825907932418,
+  "latency_ms_median": 60.8627069996146,
+  "latency_ms_p95": 96.84233800071524
+}

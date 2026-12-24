@@ -1,0 +1,68 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I20261224 15:28:05.422955 104923 parameters.h:103] USE_IMU: 1
+I20261224 15:28:05.423007 104923 parameters.h:122] result path /tmp/vio.csv
+I20261224 15:28:05.423060 104923 parameters.h:173] STEREO: 0
+I20261224 15:28:05.423067 104923 estimator.cpp:83]  exitrinsic cam[0]: 
+ 0.0148655  -0.999881  0.0041403
+  0.999557  0.0149672  0.0257155
+-0.0257744 0.00375619   0.999661
+-0.0216401  -0.064677 0.00981073
+I20261224 15:28:13.943631 104942 estimator.cpp:324] Average acceleration:  9.26283 0.319459 -3.19756
+I20261224 15:28:13.943779 104942 estimator.cpp:330] init R0: 
+  0.327759 -0.0939208   0.940081
+         0  -0.995046 -0.0994122
+  0.944761  0.0325832  -0.326135
+W20261224 15:28:14.934911 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:14.935542 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:15.034361 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:15.034806 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:15.234596 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:15.234970 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:15.333648 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:15.333791 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:15.534209 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:15.534605 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:15.734596 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:15.734912 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:15.834592 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:15.834918 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:16.036522 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:16.036868 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:16.234297 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:16.234602 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:16.335472 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:16.335843 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:16.534677 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:16.535100 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:16.734557 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:16.734941 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:16.834546 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:16.834911 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:17.053622 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:17.053813 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:17.234107 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:17.234408 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:17.334348 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:17.334674 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:17.534236 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:17.534710 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:17.742306 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:17.742759 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:17.834245 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:17.834587 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:18.033854 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:18.034075 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:18.248888 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:18.249100 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:18.334470 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:18.334790 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:18.549479 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:18.549667 104942 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 15:28:18.734305 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:18.788275 104942 estimator.cpp:696] Failed to construect sfm!!!
+W20261224 15:28:18.834283 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:18.888373 104942 estimator.cpp:696] Failed to construect sfm!!!
+W20261224 15:28:19.033456 104942 estimator.cpp:674] IMU excitation insufficient
+W20261224 15:28:19.090260 104942 estimator.cpp:696] Failed to construect sfm!!!
+I20261224 15:28:19.295874 104942 estimator.cpp:504] Initialization complete. Switching to NON_LINEAR mode.
+[INFO] [1798115384.161555208] [rclcpp]: signal_handler(SIGINT/SIGTERM)

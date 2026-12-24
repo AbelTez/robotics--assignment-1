@@ -1,0 +1,116 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}\usepackage[utf8]{inputenc}\usepackage{mathptmx}
+\usepackage[margin=2.3cm]{geometry}
+\usepackage{graphicx,booktabs,tabularx,array,float,enumitem,microtype,caption,xcolor}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{4pt}\setlength{\parindent}{0pt}
+\makeatletter\newcommand{\rows}[1]{\@@input generated/#1.tex }\makeatother
+\begin{document}
+\begin{center}
+{\small Addis Ababa University $\cdot$ BSc in Software Engineering\\ Introduction to Robotics and Intelligent Systems $\cdot$ Lecturer: Mohammed Sraj (MSc AI)}\\[8pt]
+{\LARGE\bfseries Visual--Inertial Odometry from Papers to Real Data:\\[2pt] Replicating VINS-Fusion on EuRoC MH\_01}\\[8pt]
+{\large Abel Tezare \quad (ID: UGR/6341/16)}\\[2pt]
+24 December 2026\\[6pt]
+\begin{tabular}{@{}rl@{}}
+\textbf{Combination 24:} & Paper 9, VINS-Fusion (Qin et al., arXiv 2019) \cite{vinsfusion}\\
+& Paper 11, Kimera-VIO (Rosinol et al., ICRA 2020) \cite{kimera}\\
+\textbf{Bonus:} & Part 6 (Appendix B)\\
+\textbf{Repository:} & \url{https://github.com/AbelTez/robotics--assignment-1}
+\end{tabular}
+\end{center}
+
+\begin{abstract}\noindent
+This report studies two visual--inertial odometry methods, VINS-Fusion and Kimera-VIO, and replicates the first. I ported the released ROS~2 code of VINS-Fusion to ROS~2 Jazzy and Ceres~2.2 and ran it on the EuRoC sequence MH\_01\_easy, which both papers report. Over three runs, the absolute trajectory error was 0.297\,m with stereo and IMU and 0.242\,m with one camera and IMU; the paper reports 0.24\,m and 0.18\,m. The code explains part of the gap: the port passes nearly every image to the optimiser, while the original uses every second one. Restoring this gives 0.254\,m and 0.216\,m. The rest is of the size caused by the choice of evaluated time interval. In the papers, Kimera-VIO reaches 0.11\,m on this sequence and is more accurate than stereo--inertial VINS-Fusion on nine of eleven sequences.
+\end{abstract}
+
+\section{Introduction}
+A mobile robot needs an estimate of its own motion before it can localise, map or follow a path. Wheel odometry drifts with the distance travelled. Cameras and lidars reduce the drift by observing the environment, and an IMU fills the gaps between their measurements.
+
+This report compares two camera-based methods. VINS-Fusion \cite{vinsfusion} is an optimisation framework that accepts several sensor sets. Kimera \cite{kimera} is a library for metric--semantic SLAM whose module Kimera-VIO provides the odometry. Section~\ref{sec:background} explains the principles of visual and lidar odometry, and Section~\ref{sec:papers} summarises the papers. Sections~\ref{sec:setup} and \ref{sec:results} describe my replication of VINS-Fusion. Section~\ref{sec:discussion} compares it with the paper and the two methods with each other. I did not run Kimera; its numbers come from its paper. Appendix~B holds the bonus work of Part~6. Part~5 was not done, so there is no Appendix~A.
+
+\input{background}
+\input{papers}
+\input{setup}
+
+\section{Results}
+\label{sec:results}
+\subsection{Visualization in RViz}
+Figure~\ref{fig:rviz} shows RViz near the end of the stereo + IMU run. The estimated path is published by VINS-Fusion on \texttt{/path}. The two world frames differ, so a small node of mine aligns the ground truth to the estimate for display only. The screen recordings in \texttt{media/} show both configurations over the full sequence.
+\begin{figure}[H]\centering
+\includegraphics[width=.86\linewidth]{figures/rviz.png}
+\caption{RViz during the stereo + IMU run on MH\_01. Blue: estimated path; orange: aligned ground truth; white: map points; top left: tracked features in the left and right image.}\label{fig:rviz}
+\end{figure}
+
+\subsection{ATE and RPE}
+\begin{table}[H]\centering\small
+\caption{VINS-Fusion on MH\_01\_easy, mean of three runs. ATE after SE(3) alignment; RPE over 10\,m. ``Scale'' is the factor that would best fit the estimate to the truth, and ``ATE$_s$'' the RMSE after applying it. The ATE of the three runs differs by less than 1\,mm.}\label{tab:part3}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lccccccccc@{}}\toprule
+& \multicolumn{2}{c}{ATE [m]} & \multicolumn{2}{c}{RPE, RMSE} & & ATE$_s$ & Latency [ms] & CPU & Memory\\
+Configuration & RMSE & max & [m] & [deg] & Scale & [m] & mean / p95 & [cores] & [MB]\\\midrule
+\rows{part3}
+\bottomrule\end{tabular}\end{table}
+Both configurations initialised, tracked the whole sequence and never reset. The mean 10\,m translation error corresponds to a drift of about 2 to 3\,\%. A pose is available about 50\,ms after its image, within one 20\,Hz image period on average for one camera and just above it for stereo.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/part3.pdf}
+\caption{Run 1 of each configuration on MH\_01. Left: trajectories from above after SE(3) alignment. Right: position error over time.}\label{fig:part3}
+\end{figure}
+The two trajectories have the correct shape. The stereo estimate is about 5\,\% too small, which is why its path lies inside the true one at the far end of the hall. Its error is largest at the start and near 130\,s, the two places farthest from the centre of the trajectory, as a scale error predicts. The path shows no jump, so no tracking failure is visible.
+
+\section{Discussion}
+\label{sec:discussion}
+\subsection{Comparison with the results of the paper}
+\begin{table}[H]\centering\small
+\caption{ATE RMSE [m] on MH\_01: paper (Table~I, p.~5) and this work.}\label{tab:compare}
+\begin{tabular}{@{}lccc@{}}\toprule
+Configuration & Paper & This work & This work, original frame policy\\\midrule
+stereo + IMU & 0.24 & 0.297 (+0.06) & 0.254 (+0.01)\\
+mono + IMU & 0.18 & 0.242 (+0.06) & 0.216 (+0.04)\\\bottomrule
+\end{tabular}\end{table}
+My errors are 0.06\,m larger, but the main finding is reproduced: one camera with an IMU is more accurate on MH\_01 than two. These causes explain the difference, ordered by the strength of the evidence.
+
+\textbf{(1) The port processes other frames than the original (measured).} The original code sends every second image to the back-end, whereas the port sends nearly all (Problem~5). With the original policy the error drops to 0.254\,m and 0.216\,m, which removes about three quarters of the stereo gap and two fifths of the mono gap. (With one camera the result also depends on the initialisation, see Appendix~B.) A likely reason is that the window always holds ten frames. At 20\,Hz it spans only half a second, so the camera moves less within it, parallax is smaller, and depth and scale are less constrained.
+
+\textbf{(2) The evaluated interval matters (measured).} During the first 45\,s the vehicle is only moved back and forth near its start and then stands still. These poses are 25\,\% of the trajectory but cause 49\,\% of the squared stereo error, because the constant offset at one place is counted many times. Evaluating and aligning only the later part gives 0.198\,m (stereo) and 0.186\,m (mono). The paper does not say which interval it used, nor whether Horn's method was applied with or without a scale correction. Differences of a few centimetres therefore cannot be attributed with certainty.
+
+\textbf{(3) Scale and calibration (partly measured).} Correcting the scale alone would lower the stereo ATE from 0.297\,m to 0.210\,m, but the mono ATE only from 0.242\,m to 0.230\,m. With stereo, the scale depends on the fixed baseline and intrinsics. The authors give calibration as the reason why stereo + IMU is not always better \cite[p.~5]{vinsfusion}, and my result agrees. I did not recalibrate the cameras, so this remains a hypothesis.
+
+\textbf{(4) Software and hardware (not measured).} The paper states neither code version, parameters nor computer. My build uses a newer Ceres, and the solver stops after 40\,ms, so its result can depend on the CPU. My three runs agree within 1\,mm, and the two recorded runs, with RViz loading the CPU, are 5\,mm lower, so randomness on one machine is not the cause.
+
+\subsection{Comparison of the two methods}
+\begin{table}[H]\centering\footnotesize
+\caption{The two methods. Errors are ATE RMSE after alignment, from \cite[Table~I, p.~5]{vinsfusion}, \cite[Table~II, p.~5]{kimera} and Part~3. Kimera-VIO is the fixed-lag variant without loop closure.}\label{tab:methods}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.5cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+& VINS-Fusion & Kimera-VIO\\\midrule
+Sensors & stereo; mono + IMU; stereo + IMU & stereo + IMU in the experiments (mono supported)\\\addlinespace
+Dataset & EuRoC, 11 sequences; own outdoor walks & EuRoC, 11 sequences; simulator\\\addlinespace
+Error, MH\_01 & paper: 0.24\,m stereo + IMU, 0.18\,m mono + IMU; \textbf{mine: 0.297\,m and 0.242\,m} & paper: 0.11\,m\\\addlinespace
+Error, V1\_02 & paper: 0.10\,m and 0.09\,m; mine (App.~B): 0.147\,m and 0.133\,m & paper: 0.08\,m\\\addlinespace
+Mean of 11 sequences & 0.185\,m stereo + IMU; 0.151\,m mono + IMU & 0.141\,m\\\addlinespace
+Runtime & paper: not reported; mine: 52\,ms (stereo) and 43\,ms (mono) from image to pose & tracking 4.5\,ms per frame; keyframe processing 45\,ms; back-end below 40\,ms (p.~6)\\\addlinespace
+Hardware & paper: not reported; mine: i5-13500H, 2.4 cores in use, no GPU & ``real-time on a CPU'' (p.~6), model not stated\\\addlinespace
+Failure cases & stereo-only fails on V1\_03 and V2\_03 (fast motion); no failure with an IMU & no failure on EuRoC; largest error 0.35\,m on MH\_05; dense stereo weak on texture-less walls\\\bottomrule
+\end{tabularx}\end{table}
+
+\textbf{Why Kimera-VIO is more accurate.} On the same sequences and with the same sensors, Kimera-VIO beats stereo + IMU VINS-Fusion on nine of eleven sequences, ties on V2\_02 and loses on MH\_05 (0.35 against 0.19\,m). On MH\_01 its error is less than half (0.11 against 0.24\,m). Both methods track Shi--Tomasi corners with optical flow and preintegrate the IMU, so the difference must lie elsewhere. First, Kimera-VIO verifies its tracks geometrically in both mono and stereo, with 5-point and 3-point RANSAC, and removes degenerate points before they enter the estimator; the VINS-Fusion paper describes no such step for stereo. A wrong stereo match gives a wrong depth, and the stereo scale error in my run shows how sensitive VINS-Fusion is to stereo information. Second, its vision factors are structureless: the 3D points are eliminated analytically, so errors in estimated depths do not remain as states. Third, Kimera-VIO adds a state only at keyframes, so a given number of states spans more time and more parallax; Appendix~B shows that spacing the frames further apart also helps stereo + IMU VINS-Fusion. Neither paper isolates these choices in an ablation, so this explanation is an inference. The advantage also depends on the sensor set: against mono + IMU VINS-Fusion, Kimera-VIO wins on seven sequences and loses on four. In practice, VINS-Fusion is the better choice when the sensor set may change, and Kimera-VIO when a calibrated stereo--inertial camera is available.
+
+\section{Conclusion}
+The released ROS~2 version of VINS-Fusion runs in real time on a laptop CPU after a small port, and tracks MH\_01 without failure. Its error of 0.297\,m (stereo + IMU) and 0.242\,m (mono + IMU) is 0.06\,m above the paper. A changed frame policy in the port explains a good part of the gap, and the undocumented evaluation interval can shift the result by a similar amount. The paper's finding that one camera with an IMU can beat a stereo pair with an IMU is confirmed on this sequence. According to the published results, Kimera-VIO is the more accurate of the two with a stereo camera and an IMU. The general lesson is that a ``port'' can change an algorithm silently, so its behaviour should be compared with the original before the results are trusted.
+
+\begin{thebibliography}{99}\small\setlength{\itemsep}{1pt}
+\bibitem{vinsfusion} T. Qin, J. Pan, S. Cao, and S. Shen, ``A general optimization-based framework for local odometry estimation with multiple sensors,'' \emph{arXiv preprint arXiv:1901.03638}, 2019.
+\bibitem{kimera} A. Rosinol, M. Abate, Y. Chang, and L. Carlone, ``Kimera: an open-source library for real-time metric-semantic localization and mapping,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2020, arXiv:1910.02490.
+\bibitem{forster} C. Forster, L. Carlone, F. Dellaert, and D. Scaramuzza, ``On-manifold preintegration for real-time visual--inertial odometry,'' \emph{IEEE Trans. Robot.}, vol.~33, no.~1, pp.~1--21, 2017.
+\bibitem{loam} J. Zhang and S. Singh, ``LOAM: Lidar odometry and mapping in real-time,'' in \emph{Proc. Robotics: Science and Systems}, 2014.
+\bibitem{kissicp} I. Vizzo, T. Guadagnino, B. Mersch, L. Wiesmann, J. Behley, and C. Stachniss, ``KISS-ICP: In defense of point-to-point ICP -- simple, accurate, and robust registration if done the right way,'' \emph{IEEE Robot. Autom. Lett.}, vol.~8, no.~2, pp.~1029--1036, 2023.
+\bibitem{fastlio2} W. Xu, Y. Cai, D. He, J. Lin, and F. Zhang, ``FAST-LIO2: Fast direct LiDAR-inertial odometry,'' \emph{IEEE Trans. Robot.}, vol.~38, no.~4, pp.~2053--2073, 2022.
+\bibitem{euroc} M. Burri \emph{et al.}, ``The EuRoC micro aerial vehicle datasets,'' \emph{Int. J. Robot. Res.}, vol.~35, no.~10, pp.~1157--1163, 2016.
+\bibitem{port} yangfuyuan, ``vins\_fusion\_ros2,'' GitHub repository, commit 0cdd022, 2026. [Online]. Available: \url{https://github.com/yangfuyuan/vins_fusion_ros2}
+\bibitem{hkust} HKUST Aerial Robotics Group, ``VINS-Fusion,'' GitHub repository. [Online]. Available: \url{https://github.com/HKUST-Aerial-Robotics/VINS-Fusion}
+\bibitem{evo} M. Grupp, ``evo: Python package for the evaluation of odometry and SLAM,'' 2017. [Online]. Available: \url{https://github.com/MichaelGrupp/evo}
+\bibitem{hf} GlowBond, ``EuRoC\_MAV\_Dataset'' (mirror), Hugging Face. [Online]. Available: \url{https://huggingface.co/datasets/GlowBond/EuRoC_MAV_Dataset}
+\bibitem{openvins} P. Geneva, K. Eckenhoff, W. Lee, Y. Yang, and G. Huang, ``OpenVINS: A research platform for visual-inertial estimation,'' in \emph{Proc. IEEE Int. Conf. Robot. Autom. (ICRA)}, 2020. Ground-truth files: \url{https://github.com/rpng/open_vins}
+\end{thebibliography}
+\input{appendix}
+\end{document}

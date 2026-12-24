@@ -1,0 +1,20 @@
+\section{Background: how visual and lidar odometry work}
+\label{sec:background}
+
+\subsection{Visual odometry}
+\textbf{Pipeline.} The front-end detects corners in an image and tracks them into the next one, typically with KLT optical flow; a stereo camera also matches them between the left and right image. RANSAC on the epipolar geometry removes wrong tracks. The back-end then finds the camera poses and point depths that minimise the \emph{reprojection error}: the distance in pixels between where a 3D point is observed and where the estimated pose predicts it. Modern systems do this jointly over a sliding window of recent keyframes and turn older states into a prior (marginalisation), which bounds the computation \cite{vinsfusion}.
+
+\textbf{Sources of drift.} Each pose is estimated relative to earlier ones, so small errors add up and are never corrected without loop closure or an absolute sensor. They come from pixel noise in the tracks, imperfect intrinsic and extrinsic calibration, uncertain depth for distant points or small parallax, moving objects, and linearisation errors frozen into the prior. Heading and position drift most. With one camera the scale is unobservable, and it can drift as well.
+
+\textbf{Role of an IMU.} The IMU measures angular velocity and acceleration at a few hundred hertz. Integrated between two frames (preintegration \cite{forster}), it predicts the motion, carries the estimate through short losses of tracking, and makes the scale of a single camera observable. Gravity makes roll and pitch observable, so these stop drifting. In return, the slowly varying IMU biases must be estimated too, and the scale needs enough acceleration to be observable.
+
+\textbf{Failure case.} \emph{Fast rotation in a dark room.} Long exposure causes motion blur and the features move far between frames, so KLT loses them and too few constraints remain to compute a pose. This is what happens to stereo-only VINS-Fusion on V1\_03 and V2\_03, where the authors call the movement ``too aggressive for visual tracking to survive'' \cite[p.~5]{vinsfusion}.
+
+\subsection{Lidar odometry}
+\textbf{Pipeline.} A lidar returns a cloud of 3D points, usually over a sweep of about 0.1\,s. The points are first \emph{deskewed}: moved to a common time using the predicted motion, since the sensor travels during the sweep. The cloud is then downsampled, or reduced to edge and plane features as in LOAM \cite{loam}. Each point is associated with its nearest neighbour or local plane in the previous scan or, more accurately, in a local map of recent scans. Iterative closest point (ICP) finds the rigid transform that minimises the point-to-point or point-to-plane distances, repeating association and minimisation until convergence. The registered scan is added to the map \cite{kissicp}.
+
+\textbf{Sources of drift.} Registration errors accumulate in the same way as in visual odometry. They come from range noise, uncorrected motion distortion, wrong associations caused by a poor initial guess or by moving objects, sparse vertical resolution, and the downsampling of the map. Since range is measured directly, scale does not drift, and lighting has no effect.
+
+\textbf{Role of an IMU.} The IMU supplies the motion within a sweep for deskewing and an initial guess for ICP, which matters most in fast rotation. In tightly coupled systems such as FAST-LIO2 \cite{fastlio2}, a filter fuses it with the point-to-plane residuals, so it also constrains directions that the scan leaves free for a short time, and gravity fixes roll and pitch.
+
+\textbf{Failure case.} \emph{A long, featureless corridor or tunnel.} All visible surfaces are parallel to the direction of travel, so sliding the scan along the corridor does not change the point-to-plane error. The problem is \emph{degenerate} in that direction, and ICP can report almost no motion while the robot moves. An IMU bridges this only briefly, because its position error grows quickly with time.

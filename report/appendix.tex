@@ -1,0 +1,41 @@
+\clearpage
+\section*{Appendix B: Additional analysis (Part 6)}
+\addcontentsline{toc}{section}{Appendix B}
+\setcounter{table}{0}\setcounter{figure}{0}\renewcommand{\thetable}{B\arabic{table}}\renewcommand{\thefigure}{B\arabic{figure}}
+I extended Part~3 with three measurements: a second sequence, the frame policy that differs between the port and the original code, and the number of tracked features.
+
+\textbf{Setup.} Hardware, software, metrics and procedure are those of Section~\ref{sec:setup}. The second sequence is EuRoC \textbf{V1\_02\_medium}: 76\,m of faster flight in a small room with Vicon ground truth and 1710 images, also reported by both papers. Each configuration ran three times; the tables give the mean. Two runs were executed in parallel here, so the latencies are slightly less reliable than those of Part~3. Only the parameter named in each table was changed (\texttt{scripts/run\_experiments.sh part6} and \texttt{part6b}).
+
+\subsection*{B.1 Second sequence and frame policy}
+\begin{table}[H]\centering\small
+\caption{ATE RMSE [m]. ``Every frame'' is the released port (\texttt{image\_stride: 0}); ``every 2nd'' is the policy of the original code (\texttt{image\_stride: 2}).}\label{tab:stride}
+\begin{tabular}{@{}llccc@{}}\toprule
+Sequence & Configuration & Paper & Port, every frame & Every 2nd frame\\\midrule
+\rows{stride}
+\bottomrule\end{tabular}\end{table}
+On V1\_02 the port is again less accurate than the paper, by 0.05\,m (stereo + IMU) and 0.04\,m (mono + IMU). The original policy improves three of the four cases and brings both stereo results to within 0.015\,m of the paper. This supports the explanation of Section~\ref{sec:discussion}: with every second frame the ten-frame window spans one second instead of half a second, so parallax is larger.
+
+The exception is mono + IMU on V1\_02, where the error rises to 0.341\,m in all three repeats. Identical repeats start from the same images, so they cannot show whether this is a general effect or one bad initialisation. I therefore started the playback 1, 2 and 3\,s later (Table~\ref{tab:start}, Fig.~\ref{fig:appb}, right).
+\begin{table}[H]\centering\small
+\caption{ATE RMSE [m] on V1\_02 for four start times (skipped sensor data).}\label{tab:start}
+\begin{tabular}{@{}llccccc@{}}\toprule
+Configuration & Frames & 0\,s & 1\,s & 2\,s & 3\,s & Mean\\\midrule
+\rows{start}
+\bottomrule\end{tabular}\end{table}
+Three configurations hardly react, with a range below 5\,mm. For mono + IMU with every second frame the error lies between 0.094\,m, close to the paper's 0.09\,m, and 0.341\,m. So the original policy does not harm the mono case as such; it makes it depend on \emph{when} the system starts. A single camera must first recover scale, gravity and velocity from a short stretch of motion. If this stretch is unfavourable, the scale starts wrong (the 0.341\,m run is 7\,\% too large) and later drift adds to it. A stereo pair knows the scale from its baseline, which explains why it is insensitive. For the same reason, the mono value of 0.216\,m on MH\_01 comes from one start time and should be read with care.
+
+\subsection*{B.2 Number of tracked features}
+\begin{table}[H]\centering\small
+\caption{Effect of \texttt{max\_cnt} on V1\_02, stereo + IMU, every frame.}\label{tab:sweep}
+\begin{tabular}{@{}lcccc@{}}\toprule
+\texttt{max\_cnt} & ATE [m] & RPE 10\,m [m] & RPE 10\,m [deg] & Latency [ms]\\\midrule
+\rows{sweep}
+\bottomrule\end{tabular}\end{table}
+More features reduce the ATE, with diminishing returns: from 30 to 60 features it falls by 0.021\,m, from 150 to 250 by only 0.003\,m, while the latency grows from 36 to 58\,ms. The RPE hardly changes above 60 features; with only 30, its rotation part is clearly worse (2.54\,deg against about 2\,deg). The error does not approach the paper's 0.10\,m, so the number of features is not the cause of the gap. On this laptop, 60 to 150 features are a reasonable choice. The minimum distance of 30\,px between features also limits how many can be found, so 250 is a ceiling, not the number actually tracked.
+
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth]{figures/appendix_b.pdf}
+\caption{V1\_02. Left: ATE against the maximum number of features. Right: ATE for four start times.}\label{fig:appb}
+\end{figure}
+
+\textbf{Limits.} These results come from two sequences, and only V1\_02 was tested with several start times. The three repeats agree within a few millimetres, which shows that the runs are repeatable, not that the effects hold for other sequences.

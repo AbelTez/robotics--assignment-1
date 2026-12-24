@@ -1,0 +1,41 @@
+\section{Experimental setup}
+\label{sec:setup}
+
+\subsection{Choice of sequence}
+Both papers report all 11 EuRoC sequences, so a shared benchmark exists. I use \textbf{MH\_01\_easy}: a micro aerial vehicle flight of 80\,m in a machine hall, with 3682 stereo pairs at 20\,Hz (752$\times$480, global shutter), an IMU at 200\,Hz, and ground truth \cite{euroc}. I replicate paper~9, \textbf{VINS-Fusion}, in the two configurations that include an IMU.
+
+\subsection{Hardware and software}
+\begin{table}[H]\centering\small
+\caption{Setup of the replication.}\label{tab:setup}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.2cm}X@{}}\toprule
+CPU, GPU, memory & Intel Core i5-13500H (16 threads); integrated Iris Xe, not used by the method; 16\,GB\\
+System & Ubuntu 24.04.5 LTS, kernel 6.8.0, ROS~2 Jazzy, RViz~2 14.1.24\\
+Libraries & Ceres 2.2.0, Eigen 3.4.0, OpenCV 4.6.0 (no CUDA)\\
+Code & \texttt{yangfuyuan/vins\_fusion\_ros2} \cite{port}, commit \texttt{0cdd022} (27 March 2026), Release build, with the patch in \texttt{patches/}\\
+Evaluation & evo 1.38.3 \cite{evo}; rosbags 0.11.11 for bag conversion\\
+Data & MH\_01\_easy ROS~1 bag from a Hugging Face mirror \cite{hf}, converted to a ROS~2 bag; ground truth as distributed with OpenVINS \cite{openvins}\\\bottomrule
+\end{tabularx}\end{table}
+
+\subsection{Parameters}
+I start from the EuRoC configuration files of the repository: at most 150 features, minimum distance 30\,px, at most 8 solver iterations or 40\,ms, fixed camera--IMU extrinsics and no time-offset estimation. No estimation parameter was changed. The only edits are \texttt{output\_path} (Problem~4) and a new key \texttt{image\_stride}, whose default 0 keeps the behaviour of the released code (Problem~5). The configuration used by each run is stored next to its result.
+
+\subsection{Procedure}
+\texttt{scripts/run\_vins.sh} starts the estimator, a recorder for \texttt{/odometry}, and \texttt{ros2 bag play} at real-time speed. I ran each configuration three times, one run at a time, because threads and a solver time limit can make results differ between runs. \texttt{scripts/evaluate.py} calls evo:
+\begin{itemize}[nosep]
+\item \textbf{ATE}: RMSE of the position error after SE(3) alignment (rotation and translation, no scale correction). Kimera states the same alignment; VINS-Fusion states Horn's closed-form method.
+\item \textbf{RPE}: RMSE of the translation and rotation error over all pairs of poses 10\,m apart along the path.
+\end{itemize}
+Latency is the wall time from the arrival of an image at the recorder to the arrival of the pose with the same time stamp.
+
+\subsection{Problems encountered}
+\label{sec:problems}
+\begin{table}[H]\centering\footnotesize
+\caption{Problems, diagnosis and solution.}\label{tab:problems}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{3.7cm}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}X@{}}\toprule
+Symptom & Diagnosis & Fix or workaround\\\midrule
+\textbf{1.} Compile error ``expected class-name before \{'' in \texttt{pose\_local\_\allowbreak parameterization.h} & The code derives from \texttt{ceres::LocalParameterization}. The README asks for Ceres 2.1; Ubuntu 24.04 ships 2.2, which removed that class. & Ported the pose update to \texttt{ceres::Manifold} and the initial bundle adjustment to \texttt{QuaternionManifold}, with the same update and Jacobian. Excluded one unused file.\\\addlinespace
+\textbf{2.} \texttt{cv\_bridge/cv\_bridge.h: No such file} & Jazzy only provides the header under the name \texttt{cv\_bridge.hpp}; the port targets Humble. & Changed two \texttt{\#include} lines.\\\addlinespace
+\textbf{3.} The official dataset server timed out, and the ETH Research Collection answered ``Access Restricted'' & A \texttt{curl} request showed a block on automated traffic from my network provider. & Used a mirror. It packs all sequences in archives of 6 to 13\,GB, so \texttt{remote\_zip.py} reads only the required bag with HTTP range requests; the ZIP checksum verifies it.\\\addlinespace
+\textbf{4.} No \texttt{vio.csv} although \texttt{output\_path} is set & The C++ code opens \texttt{\textasciitilde/output/} literally, since only a shell expands \texttt{\textasciitilde}, and the port no longer writes poses to the file. & Recorded the \texttt{/odometry} topic to a TUM file with \texttt{record\_odometry.py}.\\\addlinespace
+\textbf{5.} About 20 poses per second, although the original system estimates at 10\,Hz & Compared \texttt{inputImage()} with the original code \cite{hkust}. The original passes every second frame to the back-end. The port adds \texttt{|| featureBuffer.empty()}, so nearly every frame passes. & Kept the released behaviour for Part~3 and added the switch \texttt{image\_stride}; its effect is measured in Appendix~B.\\\bottomrule
+\end{tabularx}\end{table}

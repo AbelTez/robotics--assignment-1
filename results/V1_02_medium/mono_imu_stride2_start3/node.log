@@ -1,0 +1,22 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I20261224 17:06:02.496862 831291 parameters.h:103] USE_IMU: 1
+I20261224 17:06:02.496925 831291 parameters.h:122] result path /tmp/vio.csv
+I20261224 17:06:02.496984 831291 parameters.h:173] STEREO: 0
+I20261224 17:06:02.496992 831291 estimator.cpp:83]  exitrinsic cam[0]: 
+ 0.0148655  -0.999881  0.0041403
+  0.999557  0.0149672  0.0257155
+-0.0257744 0.00375619   0.999661
+-0.0216401  -0.064677 0.00981073
+I20261224 17:06:05.273407 831320 estimator.cpp:324] Average acceleration:  9.26877 0.341747 -3.22059
+I20261224 17:06:05.273524 831320 estimator.cpp:330] init R0: 
+  0.329861 -0.0996146   0.938759
+         0  -0.994417  -0.105521
+   0.94403  0.0348071  -0.328019
+W20261224 17:06:06.272927 831320 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.273133 831320 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.372594 831320 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.372800 831320 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.573616 831320 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.573841 831320 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+I20261224 17:06:06.758272 831320 estimator.cpp:504] Initialization complete. Switching to NON_LINEAR mode.
+[INFO] [1798121252.226011218] [rclcpp]: signal_handler(SIGINT/SIGTERM)

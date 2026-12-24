@@ -1,0 +1,27 @@
+\section{The two papers}
+\label{sec:papers}
+Page numbers refer to the arXiv PDFs of the papers.
+
+\begin{table}[H]\centering\small
+\caption{Paper 9: VINS-Fusion (Qin, Pan, Cao and Shen, 2019) \cite{vinsfusion}.}\label{tab:form1}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}\toprule
+Field & Answer\\\midrule
+Problem addressed & Most odometry algorithms are designed for one sensor or one fixed sensor set. They cannot be moved easily to another platform and cannot continue when a sensor fails. The paper seeks one framework for local odometry with several sensor sets.\\\addlinespace
+Method & (1)~Detect Shi--Tomasi corners, track them with KLT and match them between the stereo images. (2)~Preintegrate the IMU between consecutive frames. (3)~Treat every measurement as a general factor: visual reprojection and IMU residuals over poses, velocities, biases and feature depths. (4)~Minimise all factors in a sliding window of ten camera frames as nonlinear least squares with Ceres. (5)~Marginalise the oldest states into a prior with the Schur complement. (6)~If a sensor fails, remove its factors and add those of another.\\\addlinespace
+Sensors and datasets & Stereo; monocular + IMU; stereo + IMU. EuRoC MAV, all 11 sequences (20\,Hz stereo, 200\,Hz IMU), and the authors' own outdoor walks with a hand-held stereo camera and a DJI~A3 controller, with GPS as ground truth.\\\addlinespace
+Metric & RMSE of the ATE after alignment by Horn's method, and RPE against distance computed with the KITTI tools.\\\addlinespace
+Main result & Table~I, p.~5: with an IMU the method completes all 11 EuRoC sequences, with ATE between 0.06 and 0.26\,m (mono + IMU) and 0.10 and 0.39\,m (stereo + IMU), and beats OKVIS in most of them. Stereo-only is worst in most sequences and fails on V1\_03 and V2\_03.\\\addlinespace
+Limitation stated & Stereo + IMU ``didn't always perform best, because it requires more accurate calibration than the case of a monocular camera with an IMU'' (p.~5).\\\bottomrule
+\end{tabularx}\end{table}
+
+\begin{table}[H]\centering\small
+\caption{Paper 11: Kimera (Rosinol, Abate, Chang and Carlone, ICRA 2020) \cite{kimera}.}\label{tab:form2}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{2.7cm}X@{}}\toprule
+Field & Answer\\\midrule
+Problem addressed & Visual--inertial SLAM gives accurate poses but only sparse geometry without meaning. The paper provides an open-source library that estimates the trajectory and builds a semantically labelled 3D mesh, in real time on a CPU.\\\addlinespace
+Method & (1)~\emph{Kimera-VIO front-end}: preintegrate the IMU, detect Shi--Tomasi corners and track them with Lucas--Kanade; at keyframes, match stereo and verify with 5-point (mono) and 3-point (stereo) RANSAC. (2)~\emph{Kimera-VIO back-end}: fixed-lag smoothing of IMU factors and structureless vision factors with iSAM2 in GTSAM. (3)~\emph{Kimera-RPGO}: detect loops with DBoW2, reject outliers with PCM, and optimise the pose graph. (4)~\emph{Kimera-Mesher}: build a fast mesh from the tracked features. (5)~\emph{Kimera-Semantics}: fuse dense stereo and 2D labels into a global semantic mesh.\\\addlinespace
+Sensors and datasets & Stereo camera + IMU. EuRoC MAV, all 11 sequences; a photo-realistic Unity simulator for the semantic evaluation.\\\addlinespace
+Metric & RMSE of the ATE after SE(3) alignment; mesh accuracy and completeness; mIoU and pixel accuracy for the semantics; runtime per module.\\\addlinespace
+Main result & Table~II, p.~5: fixed-lag Kimera-VIO has an ATE between 0.05 and 0.35\,m, the lowest or tied lowest of the five fixed-lag methods on 9 of 11 sequences. Fig.~5 and p.~6: tracking takes 4.5\,ms per frame, keyframe processing 45\,ms and the back-end under 40\,ms.\\\addlinespace
+Limitation stated & ``Dense stereo has difficulties resolving the depth of texture-less regions such as walls'' (p.~6), which lowers the semantic mIoU from 80.03\,\% to 57.23\,\% (Table~V, p.~6).\\\bottomrule
+\end{tabularx}\end{table}

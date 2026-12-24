@@ -1,0 +1,16 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I20261224 16:55:04.679461 709950 parameters.h:103] USE_IMU: 1
+I20261224 16:55:04.679512 709950 parameters.h:122] result path /tmp/vio.csv
+I20261224 16:55:04.679565 709950 parameters.h:173] STEREO: 0
+I20261224 16:55:04.679574 709950 estimator.cpp:83]  exitrinsic cam[0]: 
+ 0.0148655  -0.999881  0.0041403
+  0.999557  0.0149672  0.0257155
+-0.0257744 0.00375619   0.999661
+-0.0216401  -0.064677 0.00981073
+I20261224 16:55:12.012584 709968 estimator.cpp:324] Average acceleration:   8.09049 -0.392266  -2.40263
+I20261224 16:55:12.012800 709968 estimator.cpp:330] init R0: 
+   0.28814   0.154298   0.945075
+         0  -0.986933   0.161132
+  0.957588 -0.0464285  -0.284375
+I20261224 16:55:12.562078 709968 estimator.cpp:504] Initialization complete. Switching to NON_LINEAR mode.
+[INFO] [1798120701.123096064] [rclcpp]: signal_handler(SIGINT/SIGTERM)

@@ -1,0 +1,33 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I20261224 17:06:02.497344 831286 parameters.h:103] USE_IMU: 1
+I20261224 17:06:02.497390 831286 parameters.h:122] result path /tmp/vio.csv
+I20261224 17:06:02.497434 831286 parameters.h:173] STEREO: 0
+I20261224 17:06:02.497442 831286 estimator.cpp:83]  exitrinsic cam[0]: 
+ 0.0148655  -0.999881  0.0041403
+  0.999557  0.0149672  0.0257155
+-0.0257744 0.00375619   0.999661
+-0.0216401  -0.064677 0.00981073
+I20261224 17:06:05.190937 831321 estimator.cpp:324] Average acceleration:     9.41438 -0.00817221    -3.16264
+I20261224 17:06:05.191040 831321 estimator.cpp:330] init R0: 
+     0.31845   0.00244945     0.947937
+           0    -0.999997   0.00258397
+     0.94794 -0.000822864    -0.318449
+W20261224 17:06:05.675819 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:05.676158 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:05.828779 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:05.829186 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:05.975615 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:05.975872 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.085736 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.085968 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.235435 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.235657 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.332113 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.332343 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.487751 831321 estimator.cpp:674] IMU excitation insufficient
+W20261224 17:06:06.487938 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.584599 831321 estimator.cpp:684] Not enough features or parallax; Move device around!!!
+W20261224 17:06:06.782589 831321 estimator.cpp:696] Failed to construect sfm!!!
+W20261224 17:06:06.883054 831321 estimator.cpp:696] Failed to construect sfm!!!
+I20261224 17:06:07.091301 831321 estimator.cpp:504] Initialization complete. Switching to NON_LINEAR mode.
+[INFO] [1798121252.206445831] [rclcpp]: signal_handler(SIGINT/SIGTERM)
