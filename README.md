@@ -7,6 +7,7 @@ Combination 24: **VINS-Fusion** (replicated here) and **Kimera-VIO** (compared f
 |---|---|
 | Report | [`report/main.pdf`](report/main.pdf) |
 | RViz recordings | [`media/`](media) |
+| Presentation | [`presentation/slides.pptx`](presentation/slides.pptx), also as [PDF](presentation/slides.pdf), with the [speaking script](presentation/script.md) |
 | Results of every run | `results/<sequence>/<run>/` (estimate, configuration, metrics, plots) |
 
 ATE RMSE [m] on MH_01_easy after SE(3) alignment, mean of three runs:
